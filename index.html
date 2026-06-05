@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sabor Pro - Sistema de PDV e WhatsApp</title>
+    <style>
+        /* --- CONFIGURAÇÕES VISUAIS COMPLETA --- */
+        :root {
+            --azul-anil: #002060;
+            --azul-escuro: #001233;
+            --dourado: #D4AF37;
+            --dourado-hover: #FFD700;
+            --branco: #FFFFFF;
+            --cinza-claro: #F5F7FA;
+            --texto-escuro: #333333;
+            --verde: #198754;
+            --vermelho: #dc3545;
+            --laranja: #fd7e14;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--cinza-claro);
+            color: var(--texto-escuro);
+            padding-bottom: 30px;
+        }
+
+        header {
+            background-color: var(--azul-anil);
+            color: var(--branco);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border-bottom: 3px solid var(--dourado);
+        }
+
+        .header-title { font-size: 1.2rem; font-weight: bold; }
+        .header-center { font-size: 1rem; color: var(--dourado); font-weight: 600; }
+        .header-logo-box { border: 2px solid var(--dourado); padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 0.8rem; }
+
+        .container {
+            max-width: 1200px;
+            margin: 15px auto;
+            padding: 0 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .card {
+            background: var(--branco);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 15px;
+            border-top: 4px solid var(--azul-anil);
+        }
+
+        .grid-view-bottom {
+            grid-column: 1 / -1;
+        }
+
+        h2 {
+            color: var(--azul-anil);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--cinza-claro);
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: var(--azul-anil); }
+        
+        input, select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            background-color: #fff;
+        }
+
+        .item-selection {
+            background-color: var(--cinza-claro);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border-left: 4px solid var(--dourado);
+        }
+
+        /* --- BOTÕES --- */
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .btn-gold { background-color: var(--dourado); color: var(--azul-escuro); }
+        .btn-gold:hover { background-color: var(--dourado-hover); }
+        .btn-primary { background-color: var(--azul-anil); color: var(--branco); }
+        .btn-primary:hover { background-color: var(--azul-escuro); }
+        .btn-action-edit { background-color: #0dcaf0; color: #000; padding: 4px 8px; border: none; border-radius: 4px; font-size: 0.75rem; cursor: pointer; }
+        .btn-action-del { background-color: var(--vermelho); color: #fff; padding: 4px 8px; border: none; border-radius: 4px; font-size: 0.75rem; cursor: pointer; }
+        .btn-small { width: auto; padding: 8px 12px; margin-left: 8px; }
+
+        /* --- DASHBOARDS --- */
+        .dashboard {
+            background-color: var(--azul-escuro);
+            color: var(--branco);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--dourado);
+            margin-top: 10px;
+        }
+
+        .dashboard h3 { color: var(--dourado); font-size: 0.95rem; margin-bottom: 12px; text-transform: uppercase; }
+        .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .dash-item { background-color: rgba(255,255,255,0.05); padding: 8px; border-radius: 5px; border-left: 3px solid var(--dourado); }
+        .dash-item span { font-size: 0.7rem; display: block; color: #ccc; }
+        .dash-item main { font-size: 0.95rem; font-weight: bold; margin-top: 3px; }
+
+        /* --- TABELAS E RESPONSIVIDADE --- */
+        .table-container { overflow-x: auto; width: 100%; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+        th { background-color: var(--azul-anil); color: var(--branco); }
+
+        .total-box {
+            background-color: var(--azul-escuro);
+            color: var(--branco);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-box .price { color: var(--dourado); font-size: 1.4rem; font-weight: bold; }
+
+        .badge-item { background: #e2e8f0; padding: 3px 6px; border-radius: 4px; font-size: 0.75rem; display: inline-block; margin: 2px; color: #1a202c; }
+
+        #mobile-cards { display: none; }
+        .desktop-view { display: block; }
+
+        .toast {
+            visibility: hidden; width: 90%; max-width: 320px; background-color: var(--verde); color: #fff;
+            text-align: center; border-radius: 5px; padding: 12px; position: fixed; z-index: 3000;
+            left: 50%; top: 20px; transform: translateX(-50%); font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .toast.show { visibility: visible; }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 2000; padding: 10px;
+        }
+        .modal-content { background-color: white; padding: 20px; border-radius: 8px; width: 100%; max-width: 360px; text-align: center; border-top: 6px solid var(--dourado); }
+
+        .input-with-button {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .input-with-button input {
+            flex: 1;
+        }
+        .input-with-button button {
+            width: auto;
+            padding: 10px 15px;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        /* --- MEDIA QUERIES (COMPUTADOR) --- */
+        @media (min-width: 768px) {
+            .container { display: grid; grid-template-columns: 1.2fr 0.8fr; }
+            .grid-view-bottom { grid-column: 1 / -1; }
+            .grid-form { grid-template-columns: repeat(4, 1fr); }
+            .dash-grid { grid-template-columns: repeat(4, 1fr); }
+            .btn { width: auto; }
+        }
+
+        /* --- MEDIA QUERIES (CELULAR) --- */
+        @media (max-width: 767px) {
+            .desktop-view { display: none; }
+            #mobile-cards { display: flex; flex-direction: column; gap: 10px; }
+            .mobile-card-item { background: #fdfdfd; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; border-left: 4px solid var(--azul-anil); }
+            .mobile-card-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.85rem; }
+            .input-with-button { flex-direction: column; }
+            .input-with-button button { width: 100%; margin-left: 0; margin-top: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast-aviso" class="toast">Pedido Enviado e Salvo!</div>
+
+    <header>
+        <div class="header-title">Sabor Pro PDV</div>
+        <div class="header-center">[Inserir Nome do Lanche]</div>
+        <div class="header-logo-box">Sua Logo</div>
+    </header>
+
+    <div class="container">
+        
+        <main class="card">
+            <h2>Novo Pedido <span id="data-hora-status" style="font-size: 0.8rem; color: #666;"></span></h2>
+            <input type="hidden" id="input-edicao-id" value="">
+            
+            <!-- WhatsApp da Cozinha com botão EDITAR ao lado -->
+            <div class="form-group" style="margin-bottom: 15px; border-bottom: 1px dashed #ddd; padding-bottom: 12px;">
+                <label for="campo-whatsapp-cozinha" style="color: var(--verde); font-weight: bold;">📱 WhatsApp da Cozinha (código 55 + número)</label>
+                <div class="input-with-button">
+                    <input type="text" id="campo-whatsapp-cozinha" placeholder="Ex: 55 92 999999999" onchange="salvarWhatsappNoStorage()">
+                    <button type="button" class="btn btn-gold btn-small" onclick="abrirModalEditarWhatsapp()">✏️ Editar</button>
+                </div>
+                <small style="font-size: 0.7rem; color: #666;">Formato: 55 + DDD + número (apenas números, sem traços ou espaços)</small>
+            </div>
+
+            <div class="grid-form">
+                <div class="form-group">
+                    <label for="campo-cliente">Nome do Cliente</label>
+                    <input type="text" id="campo-cliente" placeholder="Ex: CIEAM">
+                </div>
+                <div class="form-group">
+                    <label for="campo-atendente">Atendente</label>
+                    <select id="campo-atendente">
+                        <option value="Mário Jorge">Mário Jorge</option>
+                        <option value="Andreia Medeiros">Andreia Medeiros</option>
+                        <option value="Júlio Cesar">Júlio Cesar</option>
+                        <option value="Renata Queiroz">Renata Queiroz</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="campo-atendimento">Atendimento</label>
+                    <select id="campo-atendimento" onchange="controlarCampoMesa()">
+                        <option value="Consumo no Local">Consumo no Local</option>
+                        <option value="Delivery/Viagem">Delivery/Viagem</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="campo-mesa">Nº Mesa</label>
+                    <input type="number" id="campo-mesa" min="1" placeholder="Mesa">
+                </div>
+            </div>
+
+            <div class="item-selection">
+                <div class="grid-form" style="grid-template-columns: 1fr; margin-bottom: 0;">
+                    <div class="form-group">
+                        <label for="select-cardapio">Item do Cardápio</label>
+                        <select id="select-cardapio">
+                            <optgroup label="🍔 LANCHES REGIONAIS">
+                                <option value="X-Caboquinho" data-value="16.00">X-Caboquinho - R$ 16,00</option>
+                                <option value="X-Caboquinho Especial" data-value="19.50">X-Caboquinho Esp. - R$ 19,50</option>
+                                <option value="Kikão Tradicional" data-value="12.00">Kikão Tradicional - R$ 12,00</option>
+                                <option value="Kikão Duplo" data-value="15.00">Kikão Duplo - R$ 15,00</option>
+                                <option value="X-Salada Tradicional" data-value="18.00">X-Salada Tradicional - R$ 18,00</option>
+                                <option value="X-Burguer Artesanal" data-value="25.00">X-Burguer Artesanal - R$ 25,00</option>
+                            </optgroup>
+                            <optgroup label="🍟 ACOMPANHAMENTOS">
+                                <option value="Batata Frita P" data-value="10.00">Batata Frita Pequena - R$ 10,00</option>
+                                <option value="Batata Frita M" data-value="15.00">Batata Frita Média - R$ 15,00</option>
+                                <option value="Batata Frita G" data-value="22.00">Batata Frita Grande - R$ 22,00</option>
+                            </optgroup>
+                            <optgroup label="🥤 BEBIDAS">
+                                <option value="Refri Lata 350ml" data-value="6.00">Refrigerante Lata 350ml - R$ 6,00</option>
+                                <option value="Refri 2 Litros" data-value="13.00">Refrigerante 2L - R$ 13,00</option>
+                                <option value="Suco Regional" data-value="9.00">Suco Regional 400ml - R$ 9,00</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 5px;">
+                        <label for="campo-qtd">Quantidade</label>
+                        <input type="number" id="campo-qtd" min="1" value="1">
+                    </div>
+                    <button type="button" class="btn btn-gold" style="margin-top: 10px;" onclick="inserirItemNoCarrinho()">Incluir no Pedido</button>
+                </div>
+            </div>
+        </main>
+
+        <aside style="display: flex; flex-direction: column; gap: 15px;">
+            <div class="card">
+                <h2 id="titulo-carrinho">Itens Atuais</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Qtd</th>
+                                <th>Total</th>
+                                <th style="text-align: center;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="corpo-carrinho-ativo"></tbody>
+                    </table>
+                </div>
+
+                <div class="total-box">
+                    <span>TOTAL:</span>
+                    <span class="price" id="texto-total-carrinho">R$ 0,00</span>
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                    <label for="campo-pagamento">Forma de Pagamento</label>
+                    <select id="campo-pagamento">
+                        <option value="PIX">PIX</option>
+                        <option value="Cartão Crédito">Cartão de Crédito</option>
+                        <option value="Cartão Débito">Cartão de Débito</option>
+                        <option value="Dinheiro">Dinheiro</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 12px;" id="btn-salvar-pedido" onclick="finalizarFechamentoPedido()">Fechar e Enviar</button>
+            </div>
+
+            <div class="dashboard">
+                <h3>📊 Faturamento Geral</h3>
+                <div class="dash-grid" style="margin-bottom: 10px;">
+                    <div class="dash-item"><span>Bruto</span><main id="faturamento-bruto">R$ 0,00</main></div>
+                    <div class="dash-item" style="border-left-color: var(--verde);"><span>Líquido</span><main id="faturamento-liquido" style="color: #28a745;">R$ 0,00</main></div>
+                    <div class="dash-item" style="border-left-color: var(--vermelho);"><span>Comissões</span><main id="faturamento-comissoes" style="color: var(--vermelho);">R$ 0,00</main></div>
+                    <div class="dash-item"><span>PIX</span><main id="faturamento-pix">R$ 0,00</main></div>
+                    <div class="dash-item"><span>Crédito</span><main id="faturamento-credito">R$ 0,00</main></div>
+                    <div class="dash-item"><span>Débito</span><main id="faturamento-debito">R$ 0,00</main></div>
+                    <div class="dash-item"><span>Dinheiro</span><main id="faturamento-dinheiro">R$ 0,00</main></div>
+                </div>
+            </div>
+
+            <div class="dashboard" style="background-color: #001a4d;">
+                <h3>💰 Comissões (10%)</h3>
+                <div class="dash-grid">
+                    <div class="dash-item"><span>Mário J.</span><main id="box-mario">R$ 0,00</main></div>
+                    <div class="dash-item"><span>Andreia</span><main id="box-andreia">R$ 0,00</main></div>
+                    <div class="dash-item"><span>Júlio C.</span><main id="box-julio">R$ 0,00</main></div>
+                    <div class="dash-item"><span>Renata</span><main id="box-renata">R$ 0,00</main></div>
+                </div>
+            </div>
+        </aside>
+
+        <section class="card grid-view-bottom">
+            <h2>📋 Histórico de Atendimentos do Dia
+                <button style="background: transparent; border: 1px solid var(--vermelho); color: var(--vermelho); padding: 4px 8px; font-size: 0.7rem; border-radius: 4px; cursor: pointer;" onclick="limparTodoOSistema()">Zerar Dia</button>
+            </h2>
+            
+            <div class="table-container desktop-view">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Mesa/Tipo</th>
+                            <th>Cliente</th>
+                            <th>Atendente</th>
+                            <th>Itens Solicitados</th>
+                            <th>Total</th>
+                            <th>Comissão</th>
+                            <th>Pagto</th>
+                            <th style="text-align: center;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-historico-desktop"></tbody>
+                </table>
+            </div>
+
+            <div id="mobile-cards"></div>
+        </section>
+
+    </div>
+
+    <div id="modal-sucesso" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--azul-anil); margin-bottom: 10px;">Pedido Concluído!</h3>
+            <p id="modal-texto-detalhes" style="font-size: 0.9rem; margin-bottom: 15px; line-height: 1.4;"></p>
+            <div id="bloco-qr" style="display:none;">
+                <p style="font-size: 0.8rem; font-weight: bold;">Escaneie o código PIX:</p>
+                <div class="qr-placeholder" id="texto-qr-code">QR CODE PIX</div>
+            </div>
+            <button class="btn btn-primary" style="margin-top: 10px;" onclick="fecharJanelaModal()">OK</button>
+        </div>
+    </div>
+
+    <!-- Modal para editar WhatsApp -->
+    <div id="modal-editar-whatsapp" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--azul-anil); margin-bottom: 10px;">✏️ Editar WhatsApp da Cozinha</h3>
+            <p style="font-size: 0.8rem; margin-bottom: 15px;">Informe o número com DDD (apenas números). O código 55 será adicionado automaticamente.</p>
+            <input type="text" id="input-editar-whatsapp" placeholder="Ex: 92999999999" style="width: 100%; padding: 12px; margin-bottom: 15px; text-align: center; font-size: 1rem;">
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" style="flex:1;" onclick="salvarWhatsappEditado()">Salvar</button>
+                <button class="btn" style="flex:1; background-color:#ccc; color:#333;" onclick="fecharModalEditarWhatsapp()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let carrinhoAtivo = [];
+        let globalHistorico = [];
+        const BANCO_DADOS_CHAVE = 'SaborPro_PDV_Engine_V19_WhatsApp';
+
+        window.onload = function() {
+            atualizarRelogio();
+            carregarDadosDoBanco();
+            recuperarWhatsappDoStorage();
+        };
+
+        setInterval(atualizarRelogio, 60000);
+
+        function atualizarRelogio() {
+            const agora = new Date();
+            document.getElementById('data-hora-status').innerText = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function controlarCampoMesa() {
+            const tipo = document.getElementById('campo-atendimento').value;
+            const inputMesa = document.getElementById('campo-mesa');
+            inputMesa.disabled = (tipo === 'Delivery/Viagem');
+            if(inputMesa.disabled) inputMesa.value = '';
+        }
+
+        function limparNumeroTelefone(numero) {
+            return numero.replace(/\D/g, '');
+        }
+
+        function formatarNumeroComCodigoPais(numero) {
+            let apenasNumeros = limparNumeroTelefone(numero);
+            if (apenasNumeros.startsWith('55')) {
+                apenasNumeros = apenasNumeros.substring(2);
+            }
+            return '55' + apenasNumeros;
+        }
+
+        function salvarWhatsappNoStorage() {
+            let num = document.getElementById('campo-whatsapp-cozinha').value.trim();
+            num = formatarNumeroComCodigoPais(num);
+            document.getElementById('campo-whatsapp-cozinha').value = num;
+            localStorage.setItem('SaborPro_WhatsCozinha', num);
+        }
+
+        function recuperarWhatsappDoStorage() {
+            const salvo = localStorage.getItem('SaborPro_WhatsCozinha') || '';
+            document.getElementById('campo-whatsapp-cozinha').value = salvo;
+        }
+
+        function abrirModalEditarWhatsapp() {
+            const valorAtual = document.getElementById('campo-whatsapp-cozinha').value;
+            let valorSem55 = valorAtual.replace(/^55/, '');
+            document.getElementById('input-editar-whatsapp').value = valorSem55;
+            document.getElementById('modal-editar-whatsapp').style.display = 'flex';
+        }
+
+        function salvarWhatsappEditado() {
+            let novoNumero = document.getElementById('input-editar-whatsapp').value.trim();
+            novoNumero = formatarNumeroComCodigoPais(novoNumero);
+            document.getElementById('campo-whatsapp-cozinha').value = novoNumero;
+            localStorage.setItem('SaborPro_WhatsCozinha', novoNumero);
+            fecharModalEditarWhatsapp();
+            dispararToastAlertaPersonalizado('WhatsApp atualizado para: ' + novoNumero);
+        }
+
+        function fecharModalEditarWhatsapp() {
+            document.getElementById('modal-editar-whatsapp').style.display = 'none';
+        }
+
+        function dispararToastAlertaPersonalizado(mensagem) {
+            const t = document.getElementById('toast-aviso');
+            t.innerText = mensagem;
+            t.className = "toast show";
+            setTimeout(() => { 
+                t.className = t.className.replace("show", ""); 
+                setTimeout(() => { t.innerText = 'Pedido Enviado e Salvo!'; }, 500);
+            }, 2500);
+        }
+
+        function inserirItemNoCarrinho() {
+            const select = document.getElementById('select-cardapio');
+            const nome = select.value;
+            const preco = parseFloat(select.options[select.selectedIndex].getAttribute('data-value'));
+            const qtd = parseInt(document.getElementById('campo-qtd').value);
+
+            if (!qtd || qtd <= 0) {
+                alert('Informe uma quantidade válida!');
+                return;
+            }
+
+            const itemExistente = carrinhoAtivo.find(i => i.nome === nome);
+            if (itemExistente) {
+                itemExistente.quantidade += qtd;
+                itemExistente.totalItem = itemExistente.quantidade * itemExistente.preco;
+            } else {
+                carrinhoAtivo.push({ nome: nome, preco: preco, quantidade: qtd, totalItem: preco * qtd });
+            }
+
+            document.getElementById('campo-qtd').value = 1;
+            reRenderizarCarrinhoAtivo();
+        }
+
+        function reRenderizarCarrinhoAtivo() {
+            const tbody = document.getElementById('corpo-carrinho-ativo');
+            tbody.innerHTML = '';
+            let soma = 0;
+
+            carrinhoAtivo.forEach((item, idx) => {
+                soma += item.totalItem;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${item.nome}</strong></td>
+                        <td>${item.quantidade}x</td>
+                        <td>R$ ${item.totalItem.toFixed(2).replace('.', ',')}</td>
+                        <td style="text-align: center;">
+                            <button class="btn-action-del" onclick="removerItemDoCarrinho(${idx})">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('texto-total-carrinho').innerText = `R$ ${soma.toFixed(2).replace('.', ',')}`;
+        }
+
+        function removerItemDoCarrinho(idx) {
+            carrinhoAtivo.splice(idx, 1);
+            reRenderizarCarrinhoAtivo();
+        }
+
+        // Função para atualizar os indicadores de pedidos e ticket médio
+        function atualizarIndicadoresPedidos() {
+            const totalPedidos = globalHistorico.length;
+            let somaTotalPedidos = 0;
+            globalHistorico.forEach(p => {
+                somaTotalPedidos += p.total;
+            });
+            const ticketMedio = totalPedidos > 0 ? somaTotalPedidos / totalPedidos : 0;
+            
+            // Atualizar o dashboard com as novas informações
+            let dashIndicadores = document.getElementById('dash-indicadores');
+            if (!dashIndicadores) {
+                // Criar o card de indicadores se não existir
+                const dashboardSection = document.querySelector('.dashboard');
+                const novoCard = document.createElement('div');
+                novoCard.className = 'dashboard';
+                novoCard.id = 'dash-indicadores';
+                novoCard.style.marginBottom = '15px';
+                novoCard.style.borderLeft = '4px solid var(--dourado)';
+                novoCard.innerHTML = `
+                    <h3>📈 Indicadores de Vendas</h3>
+                    <div class="dash-grid">
+                        <div class="dash-item"><span>Total de Pedidos</span><main id="total-pedidos" style="font-size: 1.2rem;">0</main></div>
+                        <div class="dash-item"><span>🎫 Ticket Médio</span><main id="ticket-medio" style="color: var(--dourado);">R$ 0,00</main></div>
+                    </div>
+                `;
+                dashboardSection.parentNode.insertBefore(novoCard, dashboardSection);
+            } else {
+                // Atualizar os valores existentes
+                document.getElementById('total-pedidos').innerText = totalPedidos;
+                document.getElementById('ticket-medio').innerHTML = `R$ ${ticketMedio.toFixed(2).replace('.', ',')}`;
+            }
+        }
+
+        function finalizarFechamentoPedido() {
+            if (carrinhoAtivo.length === 0) {
+                alert('Adicione itens ao carrinho antes de fechar o pedido!');
+                return;
+            }
+
+            const cliente = document.getElementById('campo-cliente').value.trim() || 'Consumidor';
+            const atendente = document.getElementById('campo-atendente').value;
+            const formaPagto = document.getElementById('campo-pagamento').value;
+            const tipoAtend = document.getElementById('campo-atendimento').value;
+            const mesa = document.getElementById('campo-mesa').value;
+            const idEdicao = document.getElementById('input-edicao-id').value;
+            let whatsappCozinha = document.getElementById('campo-whatsapp-cozinha').value;
+
+            if (tipoAtend === 'Consumo no Local' && !mesa) {
+                alert('Por favor, informe o número da mesa!');
+                return;
+            }
+
+            whatsappCozinha = formatarNumeroComCodigoPais(whatsappCozinha);
+            document.getElementById('campo-whatsapp-cozinha').value = whatsappCozinha;
+            localStorage.setItem('SaborPro_WhatsCozinha', whatsappCozinha);
+
+            let valorTotalPedido = 0;
+            carrinhoAtivo.forEach(i => { valorTotalPedido += i.totalItem; });
+
+            const comissaoCalculada = valorTotalPedido * 0.10;
+            const horaFechamento = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+
+            if (idEdicao !== "") {
+                const index = globalHistorico.findIndex(p => p.id == idEdicao);
+                if (index !== -1) {
+                    globalHistorico[index] = {
+                        id: Number(idEdicao), hora: horaFechamento, cliente: cliente, atendente: atendente,
+                        formaPagto: formaPagto, tipoAtend: tipoAtend, mesa: mesa, itens: [...carrinhoAtivo],
+                        total: valorTotalPedido, comissao: comissaoCalculada
+                    };
+                }
+                document.getElementById('input-edicao-id').value = "";
+                document.getElementById('titulo-carrinho').innerHTML = "Itens Atuais";
+                document.getElementById('btn-salvar-pedido').innerHTML = "Fechar e Enviar";
+                dispararToastAlertaPersonalizado('Pedido editado com sucesso!');
+            } else {
+                globalHistorico.push({
+                    id: Date.now(), hora: horaFechamento, cliente: cliente, atendente: atendente,
+                    formaPagto: formaPagto, tipoAtend: tipoAtend, mesa: mesa, itens: [...carrinhoAtivo],
+                    total: valorTotalPedido, comissao: comissaoCalculada
+                });
+
+                // MENSAGEM PARA A COZINHA - SEM O VALOR DO PEDIDO (conforme solicitado)
+                if (whatsappCozinha && whatsappCozinha.length >= 12) {
+                    let destinoLocal = tipoAtend === "Consumo no Local" ? `Consumo no Local (Mesa ${mesa})` : `🛵 Delivery/Viagem`;
+                    let textoItensWhats = carrinhoAtivo.map(i => `• *${i.quantidade}x* ${i.nome}`).join('%0A');
+                    
+                    let mensagemFormatada = `*👨‍🍳 NOVO PEDIDO - SABOR PRO*%0A` +
+                                            `---------------------------------%0A` +
+                                            `*Hora:* ${horaFechamento}%0A` +
+                                            `*Atendimento:* ${destinoLocal}%0A` +
+                                            `*Cliente:* ${cliente}%0A` +
+                                            `*Atendente:* ${atendente}%0A` +
+                                            `---------------------------------%0A` +
+                                            `*ITENS PARA PREPARO:*%0A${textoItensWhats}%0A` +
+                                            `---------------------------------%0A` +
+                                            `✅ Pedido registrado com sucesso!`;
+                    
+                    window.open(`https://api.whatsapp.com/send?phone=${whatsappCozinha}&text=${mensagemFormatada}`, '_blank');
+                }
+            }
+
+            salvarDadosNoBanco();
+            recalcularTodoODashboard();
+            renderizarHistoricoInferior();
+            atualizarIndicadoresPedidos(); // Atualizar contador de pedidos e ticket médio
+            
+            if (idEdicao === "") {
+                dispararToastAlertaPersonalizado('Pedido enviado para a cozinha!');
+            }
+
+            document.getElementById('modal-texto-detalhes').innerHTML = `
+                <strong>Cliente:</strong> ${cliente} | <strong>Atendente:</strong> ${atendente}<br>
+                <strong>Total do Pedido:</strong> R$ ${valorTotalPedido.toFixed(2).replace('.', ',')}<br>
+                <strong>Comissão do Garçom:</strong> R$ ${comissaoCalculada.toFixed(2).replace('.', ',')}
+            `;
+            
+            if(formaPagto === 'PIX') {
+                document.getElementById('bloco-qr').style.display = 'block';
+                document.getElementById('texto-qr-code').innerHTML = `PIX SABOR PRO<br>VALOR: R$ ${valorTotalPedido.toFixed(2).replace('.', ',')}`;
+            } else {
+                document.getElementById('bloco-qr').style.display = 'none';
+            }
+
+            document.getElementById('modal-sucesso').style.display = 'flex';
+        }
+
+        function renderizarHistoricoInferior() {
+            const tabelaDesktop = document.getElementById('corpo-historico-desktop');
+            const listaMobile = document.getElementById('mobile-cards');
+
+            tabelaDesktop.innerHTML = '';
+            listaMobile.innerHTML = '';
+
+            if (globalHistorico.length === 0) {
+                tabelaDesktop.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#999; padding: 20px;">Nenhum pedido fechado até o momento.</td></tr>`;
+                listaMobile.innerHTML = `<div style="text-align:center; color:#999; padding: 15px;">Nenhum pedido fechado.</div>`;
+                return;
+            }
+
+            const invertido = [...globalHistorico].reverse();
+
+            invertido.forEach(p => {
+                let localTxt = p.tipoAtend === "Consumo no Local" ? `Mesa ${p.mesa}` : `🛵 Delivery`;
+                let itensTxt = p.itens.map(i => `<span class="badge-item">${i.quantidade}x ${i.nome} = R$ ${i.totalItem.toFixed(2).replace('.', ',')}</span>`).join('');
+
+                tabelaDesktop.innerHTML += `
+                    <tr>
+                        <td><strong>${p.hora}</strong></td>
+                        <td><span style="color:var(--azul-anil); font-weight:600;">${localTxt}</span></td>
+                        <td>${p.cliente}</td>
+                        <td><small>${p.atendente}</small></td>
+                        <td>${itensTxt}</td>
+                        <td><strong>R$ ${p.total.toFixed(2).replace('.', ',')}</strong></td>
+                        <td style="color: var(--vermelho); font-weight: bold;">R$ ${p.comissao.toFixed(2).replace('.', ',')}</td>
+                        <td><small>${p.formaPagto}</small></td>
+                        <td style="text-align: center; display: flex; gap: 5px; justify-content: center;">
+                            <button class="btn-action-edit" onclick="abrirEdicaoDePedido(${p.id})">✏️ Editar</button>
+                            <button class="btn-action-del" onclick="deletarPedidoDoHistorico(${p.id})">🗑️ Excluir</button>
+                        </td>
+                    </tr>
+                `;
+
+                listaMobile.innerHTML += `
+                    <div class="mobile-card-item">
+                        <div class="mobile-card-row"><strong>Hora: ${p.hora}</strong><span style="color:var(--azul-anil); font-weight:bold;">${localTxt}</span></div>
+                        <div class="mobile-card-row"><span>Cliente: ${p.cliente}</span><span>Atendente: ${p.atendente}</span></div>
+                        <div style="margin: 6px 0; padding: 4px 0; border-top: 1px dashed #eee; border-bottom: 1px dashed #eee;">${itensTxt}</div>
+                        <div class="mobile-card-row"><strong>Total: R$ ${p.total.toFixed(2).replace('.', ',')}</strong><span style="color: var(--vermelho);">Comissão: R$ ${p.comissao.toFixed(2).replace('.', ',')}</span></div>
+                        <div class="mobile-card-row"><span>Forma Pagto: ${p.formaPagto}</span></div>
+                        <div style="display:flex; gap: 10px; justify-content: flex-end; margin-top: 8px;">
+                            <button class="btn-action-edit" onclick="abrirEdicaoDePedido(${p.id})">✏️ Editar</button>
+                            <button class="btn-action-del" onclick="deletarPedidoDoHistorico(${p.id})">🗑️ Deletar</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function recalcularTodoODashboard() {
+            let bruto = 0, pix = 0, credito = 0, debito = 0, dinheiro = 0, comissaoTotal = 0;
+            let comissoesAtendentes = { "Mário Jorge": 0, "Andreia Medeiros": 0, "Júlio Cesar": 0, "Renata Queiroz": 0 };
+
+            globalHistorico.forEach(p => {
+                bruto += p.total;
+                comissaoTotal += p.comissao;
+                
+                if (p.formaPagto === 'PIX') pix += p.total;
+                else if (p.formaPagto === 'Cartão Crédito') credito += p.total;
+                else if (p.formaPagto === 'Cartão Débito') debito += p.total;
+                else if (p.formaPagto === 'Dinheiro') dinheiro += p.total;
+
+                if (comissoesAtendentes.hasOwnProperty(p.atendente)) {
+                    comissoesAtendentes[p.atendente] += p.comissao;
+                }
+            });
+
+            document.getElementById('faturamento-bruto').innerText = `R$ ${bruto.toFixed(2).replace('.', ',')}`;
+            document.getElementById('faturamento-liquido').innerText = `R$ ${(bruto - comissaoTotal).toFixed(2).replace('.', ',')}`;
+            document.getElementById('faturamento-comissoes').innerText = `R$ ${comissaoTotal.toFixed(2).replace('.', ',')}`;
+            
+            document.getElementById('faturamento-pix').innerText = `R$ ${pix.toFixed(2).replace('.', ',')}`;
+            document.getElementById('faturamento-credito').innerText = `R$ ${credito.toFixed(2).replace('.', ',')}`;
+            document.getElementById('faturamento-debito').innerText = `R$ ${debito.toFixed(2).replace('.', ',')}`;
+            document.getElementById('faturamento-dinheiro').innerText = `R$ ${dinheiro.toFixed(2).replace('.', ',')}`;
+
+            document.getElementById('box-mario').innerText = `R$ ${comissoesAtendentes["Mário Jorge"].toFixed(2).replace('.', ',')}`;
+            document.getElementById('box-andreia').innerText = `R$ ${comissoesAtendentes["Andreia Medeiros"].toFixed(2).replace('.', ',')}`;
+            document.getElementById('box-julio').innerText = `R$ ${comissoesAtendentes["Júlio Cesar"].toFixed(2).replace('.', ',')}`;
+            document.getElementById('box-renata').innerText = `R$ ${comissoesAtendentes["Renata Queiroz"].toFixed(2).replace('.', ',')}`;
+        }
+
+        function abrirEdicaoDePedido(id) {
+            const pedido = globalHistorico.find(p => p.id == id);
+            if (!pedido) return;
+
+            document.getElementById('campo-cliente').value = pedido.cliente;
+            document.getElementById('campo-atendente').value = pedido.atendente;
+            document.getElementById('campo-atendimento').value = pedido.tipoAtend;
+            controlarCampoMesa();
+            document.getElementById('campo-mesa').value = pedido.mesa;
+            document.getElementById('campo-pagamento').value = pedido.formaPagto;
+
+            carrinhoAtivo = JSON.parse(JSON.stringify(pedido.itens));
+            reRenderizarCarrinhoAtivo();
+
+            document.getElementById('input-edicao-id').value = pedido.id;
+            document.getElementById('titulo-carrinho').innerHTML = "⚠️ Modo Edição";
+            document.getElementById('btn-salvar-pedido').innerHTML = "Salvar Alterações";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deletarPedidoDoHistorico(id) {
+            if (confirm('Deseja excluir definitivamente esta venda do histórico?')) {
+                globalHistorico = globalHistorico.filter(p => p.id != id);
+                salvarDadosNoBanco();
+                recalcularTodoODashboard();
+                renderizarHistoricoInferior();
+                atualizarIndicadoresPedidos();
+                dispararToastAlertaPersonalizado('Pedido removido!');
+            }
+        }
+
+        function salvarDadosNoBanco() {
+            localStorage.setItem(BANCO_DADOS_CHAVE, JSON.stringify(globalHistorico));
+        }
+
+        function carregarDadosDoBanco() {
+            const dados = localStorage.getItem(BANCO_DADOS_CHAVE);
+            if (dados) {
+                globalHistorico = JSON.parse(dados);
+                globalHistorico.forEach(pedido => {
+                    if (pedido.itens) {
+                        pedido.itens.forEach(item => {
+                            if (item.totalItem === undefined && item.preco && item.quantidade) {
+                                item.totalItem = item.preco * item.quantidade;
+                            }
+                        });
+                    }
+                });
+            } else {
+                globalHistorico = [];
+            }
+            recalcularTodoODashboard();
+            renderizarHistoricoInferior();
+            atualizarIndicadoresPedidos();
+        }
+
+        function limparTodoOSistema() {
+            if (confirm('ATENÇÃO: Deseja apagar todos os registros e zerar o caixa e comissões do dia?')) {
+                globalHistorico = [];
+                salvarDadosNoBanco();
+                recalcularTodoODashboard();
+                renderizarHistoricoInferior();
+                atualizarIndicadoresPedidos();
+                dispararToastAlertaPersonalizado('Sistema zerado com sucesso!');
+            }
+        }
+
+        function dispararToastAlerta() {
+            dispararToastAlertaPersonalizado('Pedido Enviado e Salvo!');
+        }
+
+        function fecharJanelaModal() {
+            document.getElementById('modal-sucesso').style.display = 'none';
+            if (document.getElementById('input-edicao-id').value === "") {
+                carrinhoAtivo = [];
+                reRenderizarCarrinhoAtivo();
+                document.getElementById('campo-cliente').value = '';
+                document.getElementById('campo-mesa').value = '';
+            }
+            atualizarRelogio();
+        }
+
+        window.onclick = function(event) {
+            const modalSucesso = document.getElementById('modal-sucesso');
+            const modalWhats = document.getElementById('modal-editar-whatsapp');
+            if (event.target === modalSucesso) {
+                fecharJanelaModal();
+            }
+            if (event.target === modalWhats) {
+                fecharModalEditarWhatsapp();
+            }
+        }
+    </script>
+</body>
+</html>
